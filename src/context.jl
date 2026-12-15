@@ -140,8 +140,13 @@ function lookup(ctx::Context, key)
                             value′ = AnIndex(ind, string(vals[ind]))
                         end
                     end
-                else
-                    !global_lookup && break
+                elseif !global_lookup
+                    # the first part of a dotted name resolves like any other name:
+                    # keep searching parent contexts unless this context has it
+                    first_part = first(split(key, "."))
+                    if lookup_in_view(context.view, stripWhitespace(first_part)) !== nothing
+                        break
+                    end
                 end
             end
         end

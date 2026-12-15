@@ -372,3 +372,23 @@ tpl2 = mt"""
     @test a == b
 
 end
+
+@testset "dotted names and parent contexts" begin
+    # the first component of a dotted name is resolved like any other name,
+    # so it can come from a parent context
+    tpl = "{{#sec}}{{a}}, {{b}}, {{c.d}}{{/sec}}"
+    view = Dict("a" => "foo", "b" => "wrong",
+                "sec" => Dict("b" => "bar"), "c" => Dict("d" => "baz"))
+    @test Mustache.render(tpl, view) == "foo, bar, baz"
+
+    tpl = "{{#tops}}{{#middles}}{{tname.lower}}{{mname}}.{{#bottoms}}{{tname.upper}}{{mname}}{{bname}}.{{/bottoms}}{{/middles}}{{/tops}}"
+    view = Dict("tops" => [Dict("tname" => Dict("upper" => "A", "lower" => "a"),
+                                "middles" => [Dict("mname" => "1",
+                                                   "bottoms" => [Dict("bname" => "x"), Dict("bname" => "y")])])])
+    @test Mustache.render(tpl, view) == "a1.A1x.A1y."
+
+    # once the first component is found, a broken chain does not fall back to a parent
+    tpl = "{{#sec}}[{{c.d}}]{{/sec}}"
+    view = Dict("sec" => Dict("c" => Dict()), "c" => Dict("d" => "ERROR"))
+    @test Mustache.render(tpl, view) == "[]"
+end
