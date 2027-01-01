@@ -324,7 +324,7 @@ function make_tokens(template, tags)
                 if firstline && occursin(r"^\h*$", text_value)
                     m = match(r"^(\h*)$", text_value)
                 else
-                    m = match(r"\n([\s\t\h]*)$", text_value)
+                    m = match(r"\n(\h*)$", text_value)
                 end
                 indent = m == nothing ? "" : m.captures[1]
                 tag_token = TagToken(_type, token_value, ltag, rtag,
