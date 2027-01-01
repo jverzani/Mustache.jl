@@ -324,6 +324,9 @@ tpl2 = mt"""
     @test tpl(a=2) == "2 by 2"
 
 
+    ## Issue #179 -- blank line before a partial must not become its indentation
+    @test Mustache.render("A\n\n{{> p }}\n", (;p = "B\nC\n")) |> s -> occursin("B\nC\n", s)
+
     ## Issue #139 -- mishandling of tables data with partials
     A = [Dict("a" => "eh", "b" => "bee"),
          Dict("a" => "ah", "b" => "buh")]
